@@ -591,7 +591,8 @@ class Profile:
           The parsed JSON response body.
 
         Raises:
-          GitHubError:  If the API responds with a client or server error.
+          GitHubError:      If the API responds with a client or server error.
+          ConnectionError:  If GitHub stays unreachable through the retries.
         """
         headers = {
             "Accept": "application/vnd.github+json",
@@ -604,7 +605,14 @@ class Profile:
             shown = url.replace(REPO_SLOT, str(repo))
             url = url.replace(REPO_SLOT, repo.name)
         logger.debug("GET %(url)s", {"url": shown})
-        response = _http.request("GET", url, headers=headers)
+        try:
+            response = _http.request("GET", url, headers=headers)
+        except urllib3.exceptions.HTTPError as error:
+            # urllib3's message would carry the real URL into the traceback, so
+            # name only the cause's type, such as a timeout or a 5xx streak.
+            cause = getattr(error, "reason", None) or error
+            message = f"GitHub unreachable for {shown} ({type(cause).__name__})"
+            raise ConnectionError(message) from None
         if response.status >= 400:  # noqa: PLR2004 - HTTP client-error threshold
             logger.warning(
                 "GitHub returned %(status)s for %(url)s",

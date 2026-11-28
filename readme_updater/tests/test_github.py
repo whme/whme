@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import logging
 from datetime import datetime
+from traceback import format_exception
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
 import pytest
+import urllib3
 
 from readme_updater import github
 from readme_updater.cache import repo_key
@@ -568,6 +570,32 @@ class TestPrivateRepoStaysOutOfLogs:
             PROFILE._fetch_json(f"/repos/{github.REPO_SLOT}", self.PRIVATE)
         shown = f"{github.API}/repos/{self.PRIVATE.key}"
         assert str(error.value) == f"GitHub returned 404 for {shown}"
+
+    @pytest.mark.parametrize(
+        ("reason", "cause"),
+        [
+            (None, "MaxRetryError"),
+            (urllib3.exceptions.ResponseError("too many 503s"), "ResponseError"),
+        ],
+    )
+    def test_an_unreachable_github_does_not_name_it(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        reason: Exception | None,
+        cause: str,
+    ) -> None:
+        def request(_method: str, url: str, **_k: object) -> None:
+            pool = urllib3.HTTPSConnectionPool("api.github.com")
+            path = url.removeprefix(github.API)
+            raise urllib3.exceptions.MaxRetryError(pool, path, reason)
+
+        monkeypatch.setattr(github._http, "request", request)
+        with pytest.raises(ConnectionError) as error:
+            PROFILE.fetch_commits_since(self.PRIVATE, None)
+        # The suppressed urllib3 error, which names the path, stays out too.
+        assert "hidden-project" not in "".join(format_exception(error.value))
+        assert self.PRIVATE.key in str(error.value)
+        assert str(error.value).endswith(f"({cause})")
 
 
 class TestGhAuthToken:

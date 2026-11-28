@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 from readme_updater.markup import ASSET_DIR, image, link, pad
 
 if TYPE_CHECKING:
-    from readme_updater.github import Contribution, RepoTotals, Status
+    from readme_updater.github import Contribution, Repo, RepoTotals, Status
 
 logger = logging.getLogger(__name__)
 
@@ -154,7 +154,7 @@ def _select_group(
         contributions, key=lambda contribution: contribution.date, reverse=True
     )
     picked: list[Contribution] = []
-    shown: list[str] = []
+    shown: list[Repo] = []
     # Newest per distinct repo; first anchors, later repos need the window.
     for contribution in group:
         if len(picked) >= per_group:
@@ -200,7 +200,7 @@ def _collapse_merged_pr_commits(
     Returns:
       The contributions with the redundant half of each pair removed.
     """
-    merged_prs: dict[tuple[str, int], Contribution] = {}
+    merged_prs: dict[tuple[Repo, int], Contribution] = {}
     for contribution in contributions:
         number = contribution.url.rpartition("/")[2]
         if contribution.status == "pr_merged" and number.isdigit():
@@ -298,7 +298,7 @@ def _totals_cell(repo: str, totals: RepoTotals, username: str) -> str:
 
 def render(
     highlights: list[Contribution],
-    totals: dict[str, RepoTotals] | None = None,
+    totals: dict[Repo, RepoTotals] | None = None,
     now: datetime | None = None,
     username: str = "",
     tz: tzinfo = UTC,
@@ -317,8 +317,8 @@ def render(
 
     Args:
       highlights:  Contributions to render; a repository may repeat.
-      totals:      Per-repository totals to append below each entry, keyed
-                   by ``owner/name``; entries without totals get one line.
+      totals:      Per-repository totals to append below each entry; entries
+                   without totals get one line.
       now:         Moment to measure each contribution's age against; the
                    age is omitted when it is not given.
       username:    GitHub login the totals links are scoped to.
@@ -333,7 +333,7 @@ def render(
     )
     if not ordered:
         return ""
-    width = max(len(contribution.repo) for contribution in ordered)
+    width = max(len(contribution.repo.name) for contribution in ordered)
     stamps = [
         contribution.date.astimezone(tz).strftime(STAMP_FORMAT)
         for contribution in ordered
@@ -342,15 +342,16 @@ def render(
     limit = title_limit(width, stamp_width)
     entries = []
     for contribution, stamp in zip(ordered, stamps, strict=True):
-        owner = contribution.repo.partition("/")[0]
+        name = contribution.repo.name
+        owner = name.partition("/")[0]
         avatar = image(f"https://github.com/{owner}.png?size=32", alt="")
         label = STATUS_LABELS[contribution.status]
         icon = image(STATUS_ICONS[contribution.status], alt=label, title=label)
         stamp_cell = f"<code>{stamp}</code>{pad(stamp_width - len(stamp))}"
-        repo_url = f"https://github.com/{contribution.repo}"
+        repo_url = f"https://github.com/{name}"
         repo_cell = (
-            f'{avatar} <a href="{repo_url}"><code>{contribution.repo}</code></a>'
-            f"{pad(width - len(contribution.repo))}"
+            f'{avatar} <a href="{repo_url}"><code>{name}</code></a>'
+            f"{pad(width - len(name))}"
         )
         lines = [
             (
@@ -365,9 +366,7 @@ def render(
             else:
                 slot = pad(stamp_width)
             octocat = image(TOTAL_ICON, alt=TOTAL_LABEL, title=TOTAL_LABEL)
-            counts = _totals_cell(
-                contribution.repo, totals[contribution.repo], username
-            )
+            counts = _totals_cell(name, totals[contribution.repo], username)
             lines.append(f"{slot}&emsp;{repo_cell} {octocat} <sub>{counts}</sub>")
         entries.append("\\\n".join(lines))
     return "\n\n".join(entries)

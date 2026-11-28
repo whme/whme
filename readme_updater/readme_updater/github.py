@@ -97,7 +97,12 @@ class GitHubError(Exception):
 
 @dataclass(frozen=True)
 class Repo:
-    """A repository and whether GitHub reports it as public."""
+    """A repository and whether GitHub reports it as public.
+
+    The workflow's logs are public, so its string form, used wherever it is
+    logged, is the name only for a public repository and its opaque
+    :attr:`key` for any other: private, internal or of unknown visibility.
+    """
 
     name: str
     public: bool
@@ -108,8 +113,8 @@ class Repo:
         return repo_key(self.name)
 
     def __str__(self) -> str:
-        """The name, as it is logged."""
-        return self.name
+        """The name if public, else the key."""
+        return self.name if self.public else self.key
 
 
 @dataclass(frozen=True)

@@ -599,10 +599,12 @@ def test_update_language_cache_logs_a_per_repo_heartbeat(
         update_language_cache(
             profile,
             cache,
-            [Repo("whme/a", public=True), Repo("whme/b", public=True)],
+            [Repo("whme/a", public=True), Repo("whme/b", public=False)],
         )
     assert "[1/2] whme/a: unchanged" in caplog.text
-    assert "[2/2] whme/b: unchanged" in caplog.text
+    # The workflow logs are public: a private repository shows only its key.
+    assert f"[2/2] {repo_key('whme/b')}: unchanged" in caplog.text
+    assert "whme/b" not in caplog.text
 
 
 def _contribution(repo: str) -> Contribution:

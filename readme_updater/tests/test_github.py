@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 from readme_updater import github
+from readme_updater.cache import repo_key
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -505,6 +506,68 @@ class TestFetch:
         PROFILE.fetch_totals(CSSHW)  # the slot sits in an encoded search query
         assert len(requested) == 3
         assert all("repo%3Awhme/csshw&" in url for url in requested)
+
+
+class TestRepo:
+    def test_shows_a_public_name_but_only_the_key_of_any_other(self) -> None:
+        assert str(CSSHW) == "whme/csshw"
+        assert str(SECRET) == SECRET.key == repo_key("whme/secret")
+
+
+class TestPrivateRepoStaysOutOfLogs:
+    """The workflow logs are public, so a private repo may appear only by key."""
+
+    PRIVATE = github.Repo("whme/hidden-project", public=False)
+
+    @pytest.mark.parametrize("failing", ["listing", "detail"])
+    def test_no_log_line_names_it(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+        failing: str,
+    ) -> None:
+        requested: list[str] = []
+
+        def request(_method: str, url: str, **_kwargs: object) -> _Response:
+            requested.append(url)
+            ok = ("/commits?" in url) == (failing == "detail")
+            return _Response(200 if ok else 404, b'[{"sha": "a"}]')
+
+        monkeypatch.setattr(github._http, "request", request)
+        with caplog.at_level(logging.DEBUG):
+            commits, _ = PROFILE.fetch_commits_since(self.PRIVATE, None)
+            assert list(commits) == []
+        assert all(f"/repos/{self.PRIVATE.name}/commits" in url for url in requested)
+        assert self.PRIVATE.key in caplog.text
+        assert "hidden-project" not in caplog.text
+
+    def test_a_search_about_it_names_it_only_in_the_request(
+        self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        requested: list[str] = []
+
+        def request(_method: str, url: str, **_kwargs: object) -> _Response:
+            requested.append(url)
+            return _Response(200, b'{"total_count": 0}')
+
+        monkeypatch.setattr(github._http, "request", request)
+        with caplog.at_level(logging.DEBUG):
+            PROFILE.fetch_totals(self.PRIVATE)
+        assert len(requested) == 3
+        assert all(f"repo%3A{self.PRIVATE.name}&" in url for url in requested)
+        assert self.PRIVATE.key in caplog.text
+        assert "hidden-project" not in caplog.text
+
+    def test_an_error_status_reports_it_by_key(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(
+            github._http, "request", lambda *_a, **_k: _Response(404, b"{}")
+        )
+        with pytest.raises(github.GitHubError) as error:
+            PROFILE._fetch_json(f"/repos/{github.REPO_SLOT}", self.PRIVATE)
+        shown = f"{github.API}/repos/{self.PRIVATE.key}"
+        assert str(error.value) == f"GitHub returned 404 for {shown}"
 
 
 class TestGhAuthToken:

@@ -167,7 +167,7 @@ def _configure_logging(*, verbose: bool) -> None:
     """Route colored, UTC log lines for the whole process to stderr.
 
     Args:
-      verbose:  Whether to log at DEBUG instead of INFO.
+      verbose:  Whether to log at DEBUG instead of INFO; urllib3 stays at ERROR.
     """
     handler = logging.StreamHandler(sys.stderr)
     handler.setFormatter(_Formatter(color=_supports_color(sys.stderr)))
@@ -175,6 +175,8 @@ def _configure_logging(*, verbose: bool) -> None:
         level=logging.DEBUG if verbose else logging.INFO,
         handlers=[handler],
     )
+    # Below ERROR, urllib3 logs request URLs, private repositories' included.
+    logging.getLogger("urllib3").setLevel(logging.ERROR)
 
 
 def update_languages(  # noqa: PLR0913, PLR0917 - one parameter per orchestration input

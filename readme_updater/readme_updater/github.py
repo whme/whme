@@ -41,6 +41,9 @@ RETRY_STATUSES = (429, 500, 502, 503, 504)
 # Caps concurrent commit-detail fetches; the pool maxsize below matches so the
 # workers reuse connections instead of thrashing them.
 MAX_CONCURRENCY = 16
+# Stands for the repository in a request path: filled with its name to send
+# the request, and with str(repo) to log or raise it.
+REPO_SLOT = "{repo}"
 
 _http = urllib3.PoolManager(
     timeout=REQUEST_TIMEOUT,
@@ -232,11 +235,11 @@ class Profile:
         Returns:
           The user's commit, pull request and issue counts in the repository.
         """
-        scope = f"repo:{repo.name}"
+        scope = f"repo:{REPO_SLOT}"
         return RepoTotals(
-            commits=self._fetch_count("commits", scope),
-            pull_requests=self._fetch_count("issues", f"type:pr {scope}"),
-            issues=self._fetch_count("issues", f"type:issue {scope}"),
+            commits=self._fetch_count("commits", scope, repo),
+            pull_requests=self._fetch_count("issues", f"type:pr {scope}", repo),
+            issues=self._fetch_count("issues", f"type:issue {scope}", repo),
         )
 
     def fetch_owned_repos(self) -> list[Repo]:
@@ -252,16 +255,14 @@ class Profile:
         """
         try:
             listing = list(
-                self._fetch_pages(
-                    f"{self.api_url}/user/repos?affiliation=owner,organization_member"
-                )
+                self._fetch_pages("/user/repos?affiliation=owner,organization_member")
             )
         except GitHubError:
             logger.warning("no user context for /user/repos; using public listings")
             listing = [
                 repo
                 for account in sorted(self.owned_usernames)
-                for repo in self._fetch_pages(f"{self.api_url}/users/{account}/repos")
+                for repo in self._fetch_pages(f"/users/{account}/repos")
             ]
         return [
             Repo(repo["full_name"], public=repo.get("visibility") == "public")
@@ -344,10 +345,9 @@ class Profile:
         skip = skip_shas or set()
         refs: list[dict[str, Any]] = []
         found = False
+        path = f"/repos/{REPO_SLOT}/commits?author={self.username}"
         try:
-            for item in self._fetch_pages(
-                f"{self.api_url}/repos/{repo.name}/commits?author={self.username}"
-            ):
+            for item in self._fetch_pages(path, repo):
                 if item["sha"] == head:
                     found = True
                     break
@@ -391,7 +391,14 @@ class Profile:
                 window = oldest_first[start : start + concurrency]
                 # submit() starts every fetch now; result() only waits, so
                 # consuming in order fixes the output without serializing.
-                futures = [pool.submit(self._fetch_json, ref["url"]) for ref in window]
+                futures = [
+                    pool.submit(
+                        self._fetch_json,
+                        f"/repos/{REPO_SLOT}/commits/{ref['sha']}",
+                        repo,
+                    )
+                    for ref in window
+                ]
                 for ref, future in zip(window, futures, strict=True):
                     try:
                         detail = future.result()
@@ -410,7 +417,9 @@ class Profile:
                     done += 1
                     yield detail
 
-    def _fetch_pages(self, url: str) -> Iterator[dict[str, Any]]:
+    def _fetch_pages(
+        self, path: str, repo: Repo | None = None
+    ) -> Iterator[dict[str, Any]]:
         """Yields every item across all pages of a paginated list endpoint.
 
         Enumerates pages of ``PER_PAGE`` items until one comes back short, so
@@ -418,15 +427,17 @@ class Profile:
         so a caller that stops early spares the remaining requests.
 
         Args:
-          url:  List endpoint URL, with its own query parameters if any.
+          path:  List endpoint path, as for :meth:`_fetch_json`.
+          repo:  Repository the path's ``REPO_SLOT`` stands for, if any.
 
         Yields:
           Each item in turn, page by page, until a short page ends the listing.
         """
-        separator = "&" if "?" in url else "?"
+        separator = "&" if "?" in path else "?"
         page = 1
         while True:
-            batch = self._fetch_json(f"{url}{separator}per_page={PER_PAGE}&page={page}")
+            suffix = f"{separator}per_page={PER_PAGE}&page={page}"
+            batch = self._fetch_json(path + suffix, repo)
             yield from batch
             if len(batch) < PER_PAGE:
                 return
@@ -470,15 +481,15 @@ class Profile:
                 **self._extra_search_params(endpoint),
             }
         )
-        url = f"{self.api_url}/search/{endpoint}?{params}"
-        return list(self._fetch_json(url)["items"])
+        return list(self._fetch_json(f"/search/{endpoint}?{params}")["items"])
 
-    def _fetch_count(self, endpoint: str, qualifiers: str) -> int:
+    def _fetch_count(self, endpoint: str, qualifiers: str, repo: Repo) -> int:
         """Fetches the total number of search results matching a query.
 
         Args:
           endpoint:    Search endpoint, ``issues`` or ``commits``.
           qualifiers:  Extra search qualifiers narrowing the query.
+          repo:        Repository the qualifiers' ``REPO_SLOT`` stands for.
 
         Returns:
           The total match count the endpoint reports.
@@ -488,10 +499,12 @@ class Profile:
                 "q": self._build_query(qualifiers),
                 "per_page": 1,
                 **self._extra_search_params(endpoint),
-            }
+            },
+            safe="{}",  # keeps REPO_SLOT intact for _fetch_json to fill
         )
-        url = f"{self.api_url}/search/{endpoint}?{params}"
-        return int(self._fetch_json(url)["total_count"])
+        return int(
+            self._fetch_json(f"/search/{endpoint}?{params}", repo)["total_count"]
+        )
 
     @staticmethod
     def _extra_search_params(endpoint: str) -> dict[str, str]:
@@ -559,14 +572,15 @@ class Profile:
     def _is_owned(self, repo: str) -> bool:
         return repo.partition("/")[0].lower() in self.owned_usernames
 
-    def _fetch_json(self, url: str) -> Any:
-        """Fetches and parses the JSON body of a GitHub API URL.
+    def _fetch_json(self, path: str, repo: Repo | None = None) -> Any:
+        """Fetches and parses the JSON body of a GitHub API endpoint.
 
         Sends the GitHub JSON accept header and, when the profile carries a
         token, a bearer token.
 
         Args:
-          url:  Absolute GitHub API URL to GET.
+          path:  Endpoint path and query under ``api_url`` to GET.
+          repo:  Repository the path's ``REPO_SLOT`` stands for, if any.
 
         Returns:
           The parsed JSON response body.
@@ -580,12 +594,16 @@ class Profile:
         }
         if self.token:
             headers["Authorization"] = f"Bearer {self.token}"
-        logger.debug("GET %(url)s", {"url": url})
+        url = shown = f"{self.api_url}{path}"
+        if repo is not None:
+            shown = url.replace(REPO_SLOT, str(repo))
+            url = url.replace(REPO_SLOT, repo.name)
+        logger.debug("GET %(url)s", {"url": shown})
         response = _http.request("GET", url, headers=headers)
         if response.status >= 400:  # noqa: PLR2004 - HTTP client-error threshold
             logger.warning(
                 "GitHub returned %(status)s for %(url)s",
-                {"status": response.status, "url": url},
+                {"status": response.status, "url": shown},
             )
-            raise GitHubError(f"GitHub returned {response.status} for {url}")
+            raise GitHubError(f"GitHub returned {response.status} for {shown}")
         return json.loads(response.data)

@@ -75,6 +75,20 @@ def _contribution(
     return next(c for c in contributions if c.repo.name == repo)
 
 
+def _detail(sha: str) -> str:
+    return f"/repos/{github.REPO_SLOT}/commits/{sha}"
+
+
+def _sha(path: str) -> str:
+    return path.rpartition("/")[2]
+
+
+class _Response:
+    def __init__(self, status: int, data: bytes) -> None:
+        self.status = status
+        self.data = data
+
+
 class TestQuery:
     def test_restricts_every_search_to_public_activity(self) -> None:
         assert PROFILE._build_query() == "author:whme is:public"
@@ -181,7 +195,7 @@ class TestTotals:
     def test_counts_commits_pull_requests_and_issues(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        def fake(_self: github.Profile, url: str) -> dict[str, int]:
+        def fake(_self: github.Profile, url: str, *_: object) -> dict[str, int]:
             if "search/commits" in url:
                 return {"total_count": 210}
             return {"total_count": 57 if "type%3Apr" in url else 1}
@@ -201,7 +215,7 @@ class TestOwnedRepos:
             {"full_name": "whme/forked", "fork": True, "visibility": "private"},
             {"full_name": "someoneelse/x", "fork": False, "visibility": "public"},
         ]
-        monkeypatch.setattr(github.Profile, "_fetch_json", lambda _self, _url: listing)
+        monkeypatch.setattr(github.Profile, "_fetch_json", lambda _self, *_: listing)
         assert PROFILE.fetch_owned_repos() == [
             CSSHW,
             github.Repo("whme/forked", public=False),  # forks count, visibility kept
@@ -219,7 +233,7 @@ class TestOwnedRepos:
             {"full_name": "whmade/unknown"},  # no visibility reported
             {"full_name": "otherorg/closed", "visibility": "private"},  # not owned
         ]
-        monkeypatch.setattr(github.Profile, "_fetch_json", lambda _self, _url: listing)
+        monkeypatch.setattr(github.Profile, "_fetch_json", lambda _self, *_: listing)
         assert PROFILE.fetch_owned_repos() == [
             github.Repo("whmade/open", public=True),
             github.Repo("whmade/closed", public=False),
@@ -230,7 +244,7 @@ class TestOwnedRepos:
     def test_falls_back_to_public_listings_without_a_user_context(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        def fake(_self: github.Profile, url: str) -> list[dict[str, Any]]:
+        def fake(_self: github.Profile, url: str, *_: object) -> list[dict[str, Any]]:
             if "/user/repos" in url:
                 raise github.GitHubError("no user context")
             account = url.partition("/users/")[2].partition("/")[0]
@@ -247,10 +261,10 @@ class TestCommitsSince:
     def test_stops_at_the_known_head_and_fetches_each_in_full(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        listing = [{"sha": "c", "url": "uc"}, {"sha": "b", "url": "ub"}]
+        listing = [{"sha": "c"}, {"sha": "b"}]
 
-        def fake(_self: github.Profile, url: str) -> Any:
-            return listing if "/commits?" in url else {"sha": url[1:]}
+        def fake(_self: github.Profile, url: str, *_: object) -> Any:
+            return listing if "/commits?" in url else {"sha": _sha(url)}
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
         commits, found = PROFILE.fetch_commits_since(CSSHW, "b")
@@ -260,14 +274,14 @@ class TestCommitsSince:
     def test_enumerates_every_page_until_one_comes_back_short(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        full = [{"sha": str(i), "url": str(i)} for i in range(github.PER_PAGE)]
-        pages = {1: full, 2: [{"sha": "last", "url": "last"}]}
+        full = [{"sha": str(i)} for i in range(github.PER_PAGE)]
+        pages = {1: full, 2: [{"sha": "last"}]}
 
-        def fake(_self: github.Profile, url: str) -> Any:
+        def fake(_self: github.Profile, url: str, *_: object) -> Any:
             if "/commits?" in url:
                 page = int(url.rpartition("page=")[2])
                 return pages.get(page, [])
-            return {"sha": url}
+            return {"sha": _sha(url)}
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
         commits, found = PROFILE.fetch_commits_since(CSSHW, None)
@@ -277,7 +291,7 @@ class TestCommitsSince:
     def test_tolerates_inaccessible_repositories(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        def raise_error(_self: github.Profile, _url: str) -> Any:
+        def raise_error(_self: github.Profile, *_: object) -> Any:
             raise github.GitHubError("no access")
 
         monkeypatch.setattr(github.Profile, "_fetch_json", raise_error)
@@ -292,23 +306,23 @@ class TestCommitsSince:
         # the iterator lists the refs but must not fetch any detail yet.
         fetched: list[str] = []
 
-        def fake(_self: github.Profile, url: str) -> Any:
+        def fake(_self: github.Profile, url: str, *_: object) -> Any:
             fetched.append(url)
-            return [{"sha": "a", "url": "ua"}] if "/commits?" in url else {"sha": "a"}
+            return [{"sha": "a"}] if "/commits?" in url else {"sha": "a"}
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
         commits, _ = PROFILE.fetch_commits_since(CSSHW, None)
-        assert "ua" not in fetched  # listed, but no detail fetched yet
+        assert _detail("a") not in fetched  # listed, but no detail fetched yet
         assert [commit["sha"] for commit in commits] == ["a"]
-        assert "ua" in fetched  # consuming the iterator fetches the detail
+        assert _detail("a") in fetched  # consuming the iterator fetches the detail
 
     def test_logs_the_number_of_commit_details_it_will_fetch(
         self, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
     ) -> None:
-        listing = [{"sha": str(i), "url": str(i)} for i in range(3)]
+        listing = [{"sha": str(i)} for i in range(3)]
 
-        def fake(_self: github.Profile, url: str) -> Any:
-            return listing if "/commits?" in url else {"sha": url}
+        def fake(_self: github.Profile, url: str, *_: object) -> Any:
+            return listing if "/commits?" in url else {"sha": _sha(url)}
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
         with caplog.at_level(logging.INFO):
@@ -321,17 +335,17 @@ class TestCommitsSince:
         # The listing is newest first; details are fetched oldest first, so a
         # failure part-way keeps the oldest, contiguous commits and stops.
         listing = [
-            {"sha": "c", "url": "uc"},
-            {"sha": "b", "url": "ub"},
-            {"sha": "a", "url": "ua"},
+            {"sha": "c"},
+            {"sha": "b"},
+            {"sha": "a"},
         ]
 
-        def fake(_self: github.Profile, url: str) -> Any:
+        def fake(_self: github.Profile, url: str, *_: object) -> Any:
             if "/commits?" in url:
                 return listing
-            if url == "ub":
+            if url == _detail("b"):
                 raise github.GitHubError("rate limited")
-            return {"sha": url[1:]}
+            return {"sha": _sha(url)}
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
         with caplog.at_level(logging.ERROR):
@@ -347,10 +361,10 @@ class TestCommitsSince:
     ) -> None:
         # Details are fetched in parallel windows but consumed in submission
         # order, so the yielded order matches the sequential path exactly.
-        listing = [{"sha": str(i), "url": str(i)} for i in range(10)]  # newest first
+        listing = [{"sha": str(i)} for i in range(10)]  # newest first
 
-        def fake(_self: github.Profile, url: str) -> Any:
-            return listing if "/commits?" in url else {"sha": url}
+        def fake(_self: github.Profile, url: str, *_: object) -> Any:
+            return listing if "/commits?" in url else {"sha": _sha(url)}
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
         oldest_first = [str(i) for i in reversed(range(10))]
@@ -366,18 +380,18 @@ class TestCommitsSince:
         # succeed, because head is a single high-water mark that cannot express a
         # gap (c missing, d kept). Re-fetching d next run keeps the totals exact.
         listing = [
-            {"sha": "d", "url": "ud"},
-            {"sha": "c", "url": "uc"},
-            {"sha": "b", "url": "ub"},
-            {"sha": "a", "url": "ua"},
+            {"sha": "d"},
+            {"sha": "c"},
+            {"sha": "b"},
+            {"sha": "a"},
         ]
 
-        def fake(_self: github.Profile, url: str) -> Any:
+        def fake(_self: github.Profile, url: str, *_: object) -> Any:
             if "/commits?" in url:
                 return listing
-            if url == "uc":
+            if url == _detail("c"):
                 raise github.GitHubError("rate limited")
-            return {"sha": url[1:]}
+            return {"sha": _sha(url)}
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
         commits, _ = PROFILE.fetch_commits_since(CSSHW, None, concurrency=4)
@@ -386,11 +400,11 @@ class TestCommitsSince:
     def test_fetch_commit_shas_collects_across_pages_without_fetching_details(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        full = [{"sha": str(i), "url": f"u{i}"} for i in range(github.PER_PAGE)]
-        pages = {1: full, 2: [{"sha": "last", "url": "ulast"}]}
+        full = [{"sha": str(i)} for i in range(github.PER_PAGE)]
+        pages = {1: full, 2: [{"sha": "last"}]}
         fetched: list[str] = []
 
-        def fake(_self: github.Profile, url: str) -> Any:
+        def fake(_self: github.Profile, url: str, *_: object) -> Any:
             fetched.append(url)
             if "/commits?" in url:
                 return pages.get(int(url.rpartition("page=")[2]), [])
@@ -404,7 +418,7 @@ class TestCommitsSince:
     def test_fetch_commit_shas_tolerates_an_inaccessible_repository(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        def raise_error(_self: github.Profile, _url: str) -> Any:
+        def raise_error(_self: github.Profile, *_: object) -> Any:
             raise github.GitHubError("no access")
 
         monkeypatch.setattr(github.Profile, "_fetch_json", raise_error)
@@ -416,22 +430,22 @@ class TestCommitsSince:
         # A fork's shared ancestor "b" is excluded, and its detail is never
         # fetched — only the successor's own tail costs a request.
         listing = [
-            {"sha": "c", "url": "uc"},
-            {"sha": "b", "url": "ub"},
-            {"sha": "a", "url": "ua"},
+            {"sha": "c"},
+            {"sha": "b"},
+            {"sha": "a"},
         ]
         fetched: list[str] = []
 
-        def fake(_self: github.Profile, url: str) -> Any:
+        def fake(_self: github.Profile, url: str, *_: object) -> Any:
             fetched.append(url)
-            return listing if "/commits?" in url else {"sha": url[1:]}
+            return listing if "/commits?" in url else {"sha": _sha(url)}
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
         commits, found = PROFILE.fetch_commits_since(
             github.Repo("whmade/cssh-rs", public=True), None, skip_shas={"b"}
         )
         assert [commit["sha"] for commit in commits] == ["a", "c"]  # oldest first
-        assert "ub" not in fetched  # the skipped commit's detail is never fetched
+        assert _detail("b") not in fetched  # the skipped one's detail is never fetched
         assert found is False
 
     def test_connection_pool_is_sized_for_the_concurrency_ceiling(self) -> None:
@@ -441,25 +455,18 @@ class TestCommitsSince:
 
 
 class TestFetch:
-    class _Response:
-        def __init__(self, status: int, data: bytes) -> None:
-            self.status = status
-            self.data = data
-
     def test_returns_parsed_json_and_authenticates_with_the_token(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         captured: dict[str, dict[str, str]] = {}
 
-        def request(
-            _method: str, _url: str, headers: dict[str, str]
-        ) -> TestFetch._Response:
+        def request(_method: str, _url: str, headers: dict[str, str]) -> _Response:
             captured["headers"] = headers
-            return TestFetch._Response(200, b'{"ok": true}')
+            return _Response(200, b'{"ok": true}')
 
         monkeypatch.setattr(github._http, "request", request)
         profile = github.Profile("whme", frozenset({"whme"}), token="secret")  # noqa: S106
-        assert profile._fetch_json("https://api.github.com/x") == {"ok": True}
+        assert profile._fetch_json("/x") == {"ok": True}
         assert captured["headers"]["Authorization"] == "Bearer secret"
         assert captured["headers"]["User-Agent"] == "whme-readme-updater"
 
@@ -468,24 +475,36 @@ class TestFetch:
     ) -> None:
         captured: dict[str, dict[str, str]] = {}
 
-        def request(
-            _method: str, _url: str, headers: dict[str, str]
-        ) -> TestFetch._Response:
+        def request(_method: str, _url: str, headers: dict[str, str]) -> _Response:
             captured["headers"] = headers
-            return TestFetch._Response(200, b"{}")
+            return _Response(200, b"{}")
 
         monkeypatch.setattr(github._http, "request", request)
-        github.Profile("whme", frozenset({"whme"}))._fetch_json("https://x/y")
+        github.Profile("whme", frozenset({"whme"}))._fetch_json("/y")
         assert "Authorization" not in captured["headers"]
 
     def test_raises_on_error_status(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(
             github._http,
             "request",
-            lambda *_a, **_k: TestFetch._Response(404, b"{}"),
+            lambda *_a, **_k: _Response(404, b"{}"),
         )
         with pytest.raises(github.GitHubError, match="404"):
-            PROFILE._fetch_json("https://api.github.com/missing")
+            PROFILE._fetch_json("/missing")
+
+    def test_fills_the_repo_slot_with_the_name_to_send_the_request(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        requested: list[str] = []
+
+        def request(_method: str, url: str, **_kwargs: object) -> _Response:
+            requested.append(url)
+            return _Response(200, b'{"total_count": 0}')
+
+        monkeypatch.setattr(github._http, "request", request)
+        PROFILE.fetch_totals(CSSHW)  # the slot sits in an encoded search query
+        assert len(requested) == 3
+        assert all("repo%3Awhme/csshw&" in url for url in requested)
 
 
 class TestGhAuthToken:

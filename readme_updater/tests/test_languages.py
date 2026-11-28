@@ -625,3 +625,11 @@ def test_contributed_repos_keeps_the_owned_listing_visibility() -> None:
     hidden = Repo("whme/hidden", public=False)
     contributions = [_contribution("whme/hidden")]
     assert contributed_repos([hidden], contributions, "whme/whme") == [hidden]
+
+
+def test_contributed_repos_orders_by_shown_form_not_by_a_private_name() -> None:
+    # By name, "whme/m" would sit between "whme/a" and "whme/z", hinting at its
+    # name in the log order; its key, all hex, sorts before any "whme/" name.
+    hidden = Repo("whme/m", public=False)
+    a, z = Repo("whme/a", public=True), Repo("whme/z", public=True)
+    assert contributed_repos([z, hidden, a], [], "whme/whme") == [hidden, a, z]

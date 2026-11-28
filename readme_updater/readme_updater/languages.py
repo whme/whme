@@ -208,13 +208,14 @@ def contributed_repos(
       profile_repo:   The profile repository, always excluded.
 
     Returns:
-      The sorted, de-duplicated repositories, without the profile repository.
+      The de-duplicated repositories, without the profile repository, sorted
+      by how they are shown so the log order hints at no private name.
     """
     repos = {repo.name: repo for repo in owned}
     for contribution in contributions:
         repos.setdefault(contribution.repo.name, contribution.repo)
     repos.pop(profile_repo, None)
-    return sorted(repos.values(), key=lambda repo: repo.name)
+    return sorted(repos.values(), key=str)
 
 
 def ingest_commit(stats: RepoStats, commit: dict[str, Any]) -> None:

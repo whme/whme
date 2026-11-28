@@ -20,6 +20,8 @@ from typing import TYPE_CHECKING, Any, Literal
 
 import urllib3
 
+from readme_updater.cache import repo_key
+
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
@@ -91,6 +93,23 @@ class GitHubError(Exception):
 
 
 @dataclass(frozen=True)
+class Repo:
+    """A repository and whether GitHub reports it as public."""
+
+    name: str
+    public: bool
+
+    @property
+    def key(self) -> str:
+        """The opaque cache key of the repository."""
+        return repo_key(self.name)
+
+    def __str__(self) -> str:
+        """The name, as it is logged."""
+        return self.name
+
+
+@dataclass(frozen=True)
 class RepoTotals:
     """Counts of the contributions to one repository."""
 
@@ -104,10 +123,11 @@ class Contribution:
     """A single public contribution: a pull request, an issue or a commit.
 
     ``status`` names its exact state so the activity log can draw the matching
-    octicon.
+    octicon. Its repository is public: every search is pinned to public
+    activity.
     """
 
-    repo: str
+    repo: Repo
     title: str
     url: str
     date: datetime
@@ -203,22 +223,23 @@ class Profile:
         )
         return contributions
 
-    def fetch_totals(self, repo: str) -> RepoTotals:
+    def fetch_totals(self, repo: Repo) -> RepoTotals:
         """Fetches the commit, pull request and issue counts for one repository.
 
         Args:
-          repo:  ``owner/name`` repository whose totals are counted.
+          repo:  Repository whose totals are counted.
 
         Returns:
           The user's commit, pull request and issue counts in the repository.
         """
+        scope = f"repo:{repo.name}"
         return RepoTotals(
-            commits=self._fetch_count("commits", f"repo:{repo}"),
-            pull_requests=self._fetch_count("issues", f"type:pr repo:{repo}"),
-            issues=self._fetch_count("issues", f"type:issue repo:{repo}"),
+            commits=self._fetch_count("commits", scope),
+            pull_requests=self._fetch_count("issues", f"type:pr {scope}"),
+            issues=self._fetch_count("issues", f"type:issue {scope}"),
         )
 
-    def fetch_owned_repos(self) -> list[str]:
+    def fetch_owned_repos(self) -> list[Repo]:
         """Fetches every repository held by the owned accounts, forks included.
 
         Prefers the authenticated ``/user/repos`` listing, which reaches
@@ -227,7 +248,7 @@ class Profile:
         still counts towards the statistics.
 
         Returns:
-          The ``owner/name`` repositories owned by the tracked accounts.
+          The repositories owned by the tracked accounts, with their visibility.
         """
         try:
             listing = list(
@@ -243,10 +264,12 @@ class Profile:
                 for repo in self._fetch_pages(f"{self.api_url}/users/{account}/repos")
             ]
         return [
-            repo["full_name"] for repo in listing if self._is_owned(repo["full_name"])
+            Repo(repo["full_name"], public=repo.get("visibility") == "public")
+            for repo in listing
+            if self._is_owned(repo["full_name"])
         ]
 
-    def fetch_commit_shas(self, repo: str) -> set[str]:
+    def fetch_commit_shas(self, repo: Repo) -> set[str]:
         """Fetches just the SHAs of the author's commits in a repository.
 
         Reuses the listing walk of :meth:`_list_new_commit_refs` and fetches no
@@ -254,7 +277,7 @@ class Profile:
         a fork's shared ancestor history, so those commits are counted once.
 
         Args:
-          repo:  ``owner/name`` repository whose commit SHAs are listed.
+          repo:  Repository whose commit SHAs are listed.
 
         Returns:
           The author's commit SHAs, or an empty set when none are accessible.
@@ -264,7 +287,7 @@ class Profile:
 
     def fetch_commits_since(
         self,
-        repo: str,
+        repo: Repo,
         head: str | None,
         concurrency: int = 1,
         skip_shas: set[str] | None = None,
@@ -281,7 +304,7 @@ class Profile:
         parallel per window while the yielded order stays oldest first.
 
         Args:
-          repo:         ``owner/name`` repository whose commits are listed.
+          repo:         Repository whose commits are listed.
           head:         Newest commit already counted, or ``None`` on a first
                         run.
           concurrency:  Number of commit details to fetch in parallel.
@@ -304,12 +327,12 @@ class Profile:
         return self._stream_commit_details(repo, refs, concurrency), found
 
     def _list_new_commit_refs(
-        self, repo: str, head: str | None, skip_shas: set[str] | None = None
+        self, repo: Repo, head: str | None, skip_shas: set[str] | None = None
     ) -> tuple[list[dict[str, Any]], bool]:
         """Lists the author's commit refs newer than ``head``, newest first.
 
         Args:
-          repo:       ``owner/name`` repository whose commits are listed.
+          repo:       Repository whose commits are listed.
           head:       Newest commit already counted, or ``None`` on a first run.
           skip_shas:  Commit SHAs to omit from the result, such as a fork's
                       shared ancestor history counted under its parent.
@@ -323,7 +346,7 @@ class Profile:
         found = False
         try:
             for item in self._fetch_pages(
-                f"{self.api_url}/repos/{repo}/commits?author={self.username}"
+                f"{self.api_url}/repos/{repo.name}/commits?author={self.username}"
             ):
                 if item["sha"] == head:
                     found = True
@@ -335,7 +358,7 @@ class Profile:
         return refs, found
 
     def _stream_commit_details(
-        self, repo: str, refs: list[dict[str, Any]], concurrency: int
+        self, repo: Repo, refs: list[dict[str, Any]], concurrency: int
     ) -> Iterator[dict[str, Any]]:
         """Yields each commit's full detail oldest first, stopping on failure.
 
@@ -351,7 +374,7 @@ class Profile:
         run never advances and that is worth surfacing loudly.
 
         Args:
-          repo:         ``owner/name`` repository the refs belong to.
+          repo:         Repository the refs belong to.
           refs:         Commit refs to fetch in full, newest first as listed.
           concurrency:  Number of details to fetch in parallel per window.
 
@@ -501,14 +524,14 @@ class Profile:
           The contribution, a pull request when the item carries a
           ``pull_request`` key and an issue otherwise.
         """
-        repo = item["repository_url"].removeprefix(f"{self.api_url}/repos/")
+        name = item["repository_url"].removeprefix(f"{self.api_url}/repos/")
         return Contribution(
-            repo=repo,
+            repo=Repo(name, public=True),
             title=item["title"],
             url=item["html_url"],
             date=datetime.fromisoformat(item["created_at"]),
             status=_issue_status(item),
-            owned=self._is_owned(repo),
+            owned=self._is_owned(name),
         )
 
     def _parse_commit(self, item: dict[str, Any]) -> Contribution:
@@ -523,14 +546,14 @@ class Profile:
         Returns:
           The commit as a contribution.
         """
-        repo = item["repository"]["full_name"]
+        name = item["repository"]["full_name"]
         return Contribution(
-            repo=repo,
+            repo=Repo(name, public=True),
             title=item["commit"]["message"].splitlines()[0],
             url=item["html_url"],
             date=datetime.fromisoformat(item["commit"]["committer"]["date"]),
             status="commit",
-            owned=self._is_owned(repo),
+            owned=self._is_owned(name),
         )
 
     def _is_owned(self, repo: str) -> bool:

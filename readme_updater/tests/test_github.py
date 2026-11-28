@@ -15,6 +15,8 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
 
 PROFILE = github.Profile("whme", frozenset({"whme", "whmade"}))
+CSSHW = github.Repo("whme/csshw", public=True)
+SECRET = github.Repo("whme/secret", public=False)
 
 ISSUE_ITEMS: list[dict[str, Any]] = [
     {
@@ -70,7 +72,7 @@ def _fetch_json_canned(_self: github.Profile, url: str) -> dict[str, Any]:
 def _contribution(
     contributions: Iterable[github.Contribution], repo: str
 ) -> github.Contribution:
-    return next(c for c in contributions if c.repo == repo)
+    return next(c for c in contributions if c.repo.name == repo)
 
 
 class TestQuery:
@@ -128,9 +130,7 @@ class TestRecentContributions:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(github.Profile, "_fetch_json", _fetch_json_canned)
-        repos = {
-            contribution.repo for contribution in PROFILE.fetch_recent_contributions()
-        }
+        repos = {c.repo.name for c in PROFILE.fetch_recent_contributions()}
         assert "whme/secret" not in repos
         # The author-scoped search never matches the bot's refresh commits.
         assert PROFILE.profile_repo in repos
@@ -187,7 +187,7 @@ class TestTotals:
             return {"total_count": 57 if "type%3Apr" in url else 1}
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
-        assert PROFILE.fetch_totals("whme/csshw") == github.RepoTotals(
+        assert PROFILE.fetch_totals(CSSHW) == github.RepoTotals(
             commits=210, pull_requests=57, issues=1
         )
 
@@ -197,12 +197,35 @@ class TestOwnedRepos:
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         listing = [
-            {"full_name": "whme/csshw", "fork": False},
-            {"full_name": "whme/forked", "fork": True},  # work on forks still counts
-            {"full_name": "someoneelse/x", "fork": False},
+            {"full_name": "whme/csshw", "fork": False, "visibility": "public"},
+            {"full_name": "whme/forked", "fork": True, "visibility": "private"},
+            {"full_name": "someoneelse/x", "fork": False, "visibility": "public"},
         ]
         monkeypatch.setattr(github.Profile, "_fetch_json", lambda _self, _url: listing)
-        assert PROFILE.fetch_owned_repos() == ["whme/csshw", "whme/forked"]
+        assert PROFILE.fetch_owned_repos() == [
+            CSSHW,
+            github.Repo("whme/forked", public=False),  # forks count, visibility kept
+        ]
+
+    def test_treats_only_an_explicitly_public_repository_as_public(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # whmade is an organization reached through organization_member; its
+        # private, internal and unreported repositories are all non-public.
+        listing = [
+            {"full_name": "whmade/open", "visibility": "public"},
+            {"full_name": "whmade/closed", "visibility": "private"},
+            {"full_name": "whmade/staff", "visibility": "internal"},
+            {"full_name": "whmade/unknown"},  # no visibility reported
+            {"full_name": "otherorg/closed", "visibility": "private"},  # not owned
+        ]
+        monkeypatch.setattr(github.Profile, "_fetch_json", lambda _self, _url: listing)
+        assert PROFILE.fetch_owned_repos() == [
+            github.Repo("whmade/open", public=True),
+            github.Repo("whmade/closed", public=False),
+            github.Repo("whmade/staff", public=False),
+            github.Repo("whmade/unknown", public=False),
+        ]
 
     def test_falls_back_to_public_listings_without_a_user_context(
         self, monkeypatch: pytest.MonkeyPatch
@@ -211,10 +234,13 @@ class TestOwnedRepos:
             if "/user/repos" in url:
                 raise github.GitHubError("no user context")
             account = url.partition("/users/")[2].partition("/")[0]
-            return [{"full_name": f"{account}/repo", "fork": False}]
+            return [{"full_name": f"{account}/repo", "visibility": "public"}]
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
-        assert PROFILE.fetch_owned_repos() == ["whmade/repo", "whme/repo"]
+        assert PROFILE.fetch_owned_repos() == [
+            github.Repo("whmade/repo", public=True),
+            github.Repo("whme/repo", public=True),
+        ]
 
 
 class TestCommitsSince:
@@ -227,7 +253,7 @@ class TestCommitsSince:
             return listing if "/commits?" in url else {"sha": url[1:]}
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
-        commits, found = PROFILE.fetch_commits_since("whme/csshw", "b")
+        commits, found = PROFILE.fetch_commits_since(CSSHW, "b")
         assert [commit["sha"] for commit in commits] == ["c"]
         assert found is True
 
@@ -244,7 +270,7 @@ class TestCommitsSince:
             return {"sha": url}
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
-        commits, found = PROFILE.fetch_commits_since("whme/csshw", None)
+        commits, found = PROFILE.fetch_commits_since(CSSHW, None)
         assert len(list(commits)) == github.PER_PAGE + 1  # both pages, no cap
         assert found is False
 
@@ -255,7 +281,7 @@ class TestCommitsSince:
             raise github.GitHubError("no access")
 
         monkeypatch.setattr(github.Profile, "_fetch_json", raise_error)
-        commits, found = PROFILE.fetch_commits_since("whme/secret", None)
+        commits, found = PROFILE.fetch_commits_since(SECRET, None)
         assert list(commits) == []
         assert found is False
 
@@ -271,7 +297,7 @@ class TestCommitsSince:
             return [{"sha": "a", "url": "ua"}] if "/commits?" in url else {"sha": "a"}
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
-        commits, _ = PROFILE.fetch_commits_since("whme/csshw", None)
+        commits, _ = PROFILE.fetch_commits_since(CSSHW, None)
         assert "ua" not in fetched  # listed, but no detail fetched yet
         assert [commit["sha"] for commit in commits] == ["a"]
         assert "ua" in fetched  # consuming the iterator fetches the detail
@@ -286,7 +312,7 @@ class TestCommitsSince:
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
         with caplog.at_level(logging.INFO):
-            PROFILE.fetch_commits_since("whme/csshw", None)
+            PROFILE.fetch_commits_since(CSSHW, None)
         assert "whme/csshw: fetching 3 commit details" in caplog.text
 
     def test_records_oldest_first_progress_and_logs_error_when_a_detail_fails(
@@ -309,7 +335,7 @@ class TestCommitsSince:
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
         with caplog.at_level(logging.ERROR):
-            commits, found = PROFILE.fetch_commits_since("whme/csshw", None)
+            commits, found = PROFILE.fetch_commits_since(CSSHW, None)
             shas = [commit["sha"] for commit in commits]  # consume within capture
         assert shas == ["a"]  # oldest only, stops before the failing "b"
         assert found is False
@@ -328,8 +354,8 @@ class TestCommitsSince:
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
         oldest_first = [str(i) for i in reversed(range(10))]
-        sequential, _ = PROFILE.fetch_commits_since("whme/csshw", None, concurrency=1)
-        concurrent, _ = PROFILE.fetch_commits_since("whme/csshw", None, concurrency=4)
+        sequential, _ = PROFILE.fetch_commits_since(CSSHW, None, concurrency=1)
+        concurrent, _ = PROFILE.fetch_commits_since(CSSHW, None, concurrency=4)
         assert [c["sha"] for c in sequential] == oldest_first
         assert [c["sha"] for c in concurrent] == oldest_first
 
@@ -354,7 +380,7 @@ class TestCommitsSince:
             return {"sha": url[1:]}
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
-        commits, _ = PROFILE.fetch_commits_since("whme/csshw", None, concurrency=4)
+        commits, _ = PROFILE.fetch_commits_since(CSSHW, None, concurrency=4)
         assert [c["sha"] for c in commits] == ["a", "b"]
 
     def test_fetch_commit_shas_collects_across_pages_without_fetching_details(
@@ -371,7 +397,7 @@ class TestCommitsSince:
             raise AssertionError("must not fetch a commit detail")
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
-        shas = PROFILE.fetch_commit_shas("whme/csshw")
+        shas = PROFILE.fetch_commit_shas(CSSHW)
         assert shas == {str(i) for i in range(github.PER_PAGE)} | {"last"}
         assert all("/commits?" in url for url in fetched)  # only listings
 
@@ -382,7 +408,7 @@ class TestCommitsSince:
             raise github.GitHubError("no access")
 
         monkeypatch.setattr(github.Profile, "_fetch_json", raise_error)
-        assert PROFILE.fetch_commit_shas("whme/secret") == set()
+        assert PROFILE.fetch_commit_shas(SECRET) == set()
 
     def test_skip_shas_drops_matching_refs_before_details_are_fetched(
         self, monkeypatch: pytest.MonkeyPatch
@@ -402,7 +428,7 @@ class TestCommitsSince:
 
         monkeypatch.setattr(github.Profile, "_fetch_json", fake)
         commits, found = PROFILE.fetch_commits_since(
-            "whmade/cssh-rs", None, skip_shas={"b"}
+            github.Repo("whmade/cssh-rs", public=True), None, skip_shas={"b"}
         )
         assert [commit["sha"] for commit in commits] == ["a", "c"]  # oldest first
         assert "ub" not in fetched  # the skipped commit's detail is never fetched

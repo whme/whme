@@ -14,7 +14,9 @@ from readme_updater.activity import (
     select_highlights,
     title_limit,
 )
-from readme_updater.github import Contribution, RepoTotals, Status
+from readme_updater.github import Contribution, Repo, RepoTotals, Status
+
+CSSHW = Repo("whme/csshw", public=True)
 
 
 def contribution(
@@ -25,7 +27,7 @@ def contribution(
     status: Status = "pr_open",
 ) -> Contribution:
     return Contribution(
-        repo=repo,
+        repo=Repo(repo, public=True),
         title=title,
         url=url,
         date=datetime.fromisoformat(date),
@@ -47,7 +49,7 @@ class TestSelectHighlights:
             contribution(repo="x/three", date="2026-08-09T00:00:00Z"),
         ]
         highlights = select_highlights(contributions, per_group=2, now=self.NOW)
-        assert [highlight.repo for highlight in highlights] == [
+        assert [highlight.repo.name for highlight in highlights] == [
             "x/one",
             "x/two",
             "whme/a",
@@ -78,7 +80,7 @@ class TestSelectHighlights:
             [active, active_two, other, lone_owned], per_group=2, now=self.NOW
         )
         assert len(highlights) == 4
-        assert [highlight.repo for highlight in highlights] == [
+        assert [highlight.repo.name for highlight in highlights] == [
             "x/active",
             "x/other",
             "whme/csshw",
@@ -95,7 +97,7 @@ class TestSelectHighlights:
             [stale, recent, recent_older], per_group=2, now=self.NOW
         )
         assert highlights == [recent, recent_older]
-        assert all(highlight.repo == "x/one" for highlight in highlights)
+        assert all(highlight.repo.name == "x/one" for highlight in highlights)
 
     def test_anchors_on_the_most_recent_repo_when_all_activity_is_stale(self) -> None:
         newest = contribution(repo="x/one", date="2026-06-10T00:00:00Z")
@@ -196,7 +198,7 @@ class TestRender:
 
     def test_widens_the_stamp_column_for_a_long_numeric_offset(self) -> None:
         now = datetime(2026, 8, 1, 12, 0, tzinfo=UTC)
-        totals = {"whme/csshw": RepoTotals(commits=1, pull_requests=0, issues=0)}
+        totals = {CSSHW: RepoTotals(commits=1, pull_requests=0, issues=0)}
         result = render(
             [contribution(repo="whme/csshw", date="2026-06-01T10:00:00Z")],
             totals,
@@ -222,7 +224,7 @@ class TestRender:
         assert render([]) == ""
 
     def test_appends_a_totals_line_mirroring_the_contribution_line(self) -> None:
-        totals = {"whme/csshw": RepoTotals(commits=210, pull_requests=57, issues=1)}
+        totals = {CSSHW: RepoTotals(commits=210, pull_requests=57, issues=1)}
         result = render([contribution(repo="whme/csshw")], totals, username="whme")
         _, totals_line = result.split("\\\n")
         assert totals_line == (
@@ -242,7 +244,7 @@ class TestRender:
         )
 
     def test_omits_zero_counts_from_the_totals_line(self) -> None:
-        totals = {"whme/csshw": RepoTotals(commits=210, pull_requests=0, issues=0)}
+        totals = {CSSHW: RepoTotals(commits=210, pull_requests=0, issues=0)}
         result = render([contribution(repo="whme/csshw")], totals, username="whme")
         assert "pulls?q=" not in result
         assert "issues?q=" not in result
@@ -307,7 +309,7 @@ class TestRender:
 
     def test_names_the_age_in_a_padded_pill_next_to_the_totals(self) -> None:
         now = datetime(2026, 8, 1, 12, 0, tzinfo=UTC)
-        totals = {"whme/csshw": RepoTotals(commits=1, pull_requests=0, issues=0)}
+        totals = {CSSHW: RepoTotals(commits=1, pull_requests=0, issues=0)}
         result = render(
             [contribution(date="2026-06-01T10:00:00Z")],
             totals,

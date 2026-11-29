@@ -343,9 +343,9 @@
   "b35fbe6091b91663": {
    "all_time": {
     "HTML": 23,
-    "TypeScript": 581
+    "TypeScript": 6589
    },
-   "head": "63c13bcd3b8e1c33b49f7395d56618b4a6f15a79",
+   "head": "329a74e4a3847a4f5635ea4c9cb5e6cf0fec080f",
    "recent": {
     "2026-11-20": {},
     "2026-11-23": {},
@@ -354,6 +354,9 @@
     "2026-11-26": {
      "HTML": 23,
      "TypeScript": 581
+    },
+    "2026-11-29": {
+     "TypeScript": 6008
     }
    }
   },
@@ -399,9 +402,9 @@
    "all_time": {
     "CSS": 451,
     "Python": 82,
-    "TypeScript": 2483
+    "TypeScript": 2588
    },
-   "head": "1704de3939cb11e4e24e1e6ff635a1cb35cb922c",
+   "head": "218df0c19d0ddc32f420e562de77e99deeca00a5",
    "recent": {
     "2026-11-16": {
      "Python": 0,
@@ -436,6 +439,9 @@
     },
     "2026-11-28": {
      "TypeScript": 17
+    },
+    "2026-11-29": {
+     "TypeScript": 105
     }
    }
   },

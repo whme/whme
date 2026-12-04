@@ -25,7 +25,7 @@ Before that I was at <picture><img src="https://github.com/SAP.png?size=32" widt
 <code>(sunday)</code><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp>&emsp;<picture><img src="https://github.com/whmade.png?size=32" width="16" height="16" alt=""></picture> <a href="https://github.com/whmade/cssh-rs"><code>whmade/cssh-rs</code></a><samp>&nbsp;</samp> <picture><img src="assets/mark-github.svg" width="16" height="16" alt="total GitHub contributions" title="total GitHub contributions"></picture> <sub>[613 commits](https://github.com/whmade/cssh-rs/commits?author=whme) · [173 pull requests](https://github.com/whmade/cssh-rs/pulls?q=is%3Apr+author%3Awhme) · [160 issues](https://github.com/whmade/cssh-rs/issues?q=is%3Aissue+author%3Awhme)</sub>
 
 <code>2026-11-28 23:15 CET</code><samp>&nbsp;</samp>&emsp;<picture><img src="https://github.com/whme.png?size=32" width="16" height="16" alt=""></picture> <a href="https://github.com/whme/whme"><code>whme/whme</code></a><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp> <picture><img src="assets/git-commit.svg" width="16" height="16" alt="commit" title="commit"></picture> [Keep request URLs out of transport-failure…](https://github.com/whme/whme/commit/7a86b968e44108366a61ab43befd1ad16b8b9857)\
-<code>(saturday)</code><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp>&emsp;<picture><img src="https://github.com/whme.png?size=32" width="16" height="16" alt=""></picture> <a href="https://github.com/whme/whme"><code>whme/whme</code></a><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp> <picture><img src="assets/mark-github.svg" width="16" height="16" alt="total GitHub contributions" title="total GitHub contributions"></picture> <sub>[61 commits](https://github.com/whme/whme/commits?author=whme) · [62 pull requests](https://github.com/whme/whme/pulls?q=is%3Apr+author%3Awhme) · [10 issues](https://github.com/whme/whme/issues?q=is%3Aissue+author%3Awhme)</sub>
+<code>(last week)</code><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp>&emsp;<picture><img src="https://github.com/whme.png?size=32" width="16" height="16" alt=""></picture> <a href="https://github.com/whme/whme"><code>whme/whme</code></a><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp> <picture><img src="assets/mark-github.svg" width="16" height="16" alt="total GitHub contributions" title="total GitHub contributions"></picture> <sub>[61 commits](https://github.com/whme/whme/commits?author=whme) · [62 pull requests](https://github.com/whme/whme/pulls?q=is%3Apr+author%3Awhme) · [10 issues](https://github.com/whme/whme/issues?q=is%3Aissue+author%3Awhme)</sub>
 <!-- activity:end -->
 
 <!-- recent_language_bar:start -->
@@ -41,7 +41,7 @@ Before that I was at <picture><img src="https://github.com/SAP.png?size=32" widt
 <!-- all_time_language_bar:end -->
 
 <!-- last_updated:start -->
-<p align="right"><sub>Last updated <a href="https://github.com/whme/whme/actions/runs/47152714157">2026-12-03 17:38 CET</a>.</sub></p>
+<p align="right"><sub>Last updated <a href="https://github.com/whme/whme/actions/runs/47243767915">2026-12-04 02:29 CET</a>.</sub></p>
 <!-- last_updated:end -->
 
 <sub>Everything above refreshes every few hours via a [small workflow](.github/workflows/update-readme.yml). Here's [how it's computed](readme_updater/README.md).\

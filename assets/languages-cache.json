@@ -171,15 +171,15 @@
   },
   "3c69a9b2cb9a084d": {
    "all_time": {
-    "Rust": 13477
+    "Rust": 17175
    },
-   "head": "e805d5d058dd430de6e874ba316c7d744b685fd9",
+   "head": "3f86ce5c4acf31885bff77b85f035b9ec9b9e390",
    "recent": {
     "2026-12-08": {
      "Rust": 11728
     },
     "2026-12-09": {
-     "Rust": 1749
+     "Rust": 5447
     }
    }
   },

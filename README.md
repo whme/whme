@@ -30,8 +30,8 @@ Before that I was at <picture><img src="https://github.com/SAP.png?size=32" widt
 
 <!-- recent_language_bar:start -->
 <sub>Last 30 days</sub>\
-<picture><img src="assets/languages-recent.svg" alt="Last 30 days language distribution" title="Rust 74.2% (46.8k) · TypeScript 17.6% (11.1k) · Python 5.3% (3.3k) · CSS 1.4% (897) · JavaScript 0.8% (506) · Shell 0.4% (221) · Vue 0.3% (184) · HTML 0.0% (23)"></picture>\
-<picture><img src="assets/rust.svg" width="16" height="16" alt=""></picture> Rust 74.2% (46.8k) · <picture><img src="assets/typescript.svg" width="16" height="16" alt=""></picture> TypeScript 17.6% (11.1k) · <picture><img src="assets/python.svg" width="16" height="16" alt=""></picture> Python 5.3% (3.3k) · Other 2.9% (1.8k)
+<picture><img src="assets/languages-recent.svg" alt="Last 30 days language distribution" title="Rust 75.2% (46.8k) · TypeScript 17.6% (10.9k) · Python 4.7% (2.9k) · CSS 1.1% (654) · JavaScript 0.8% (506) · Shell 0.4% (221) · Vue 0.3% (184) · HTML 0.0% (23)"></picture>\
+<picture><img src="assets/rust.svg" width="16" height="16" alt=""></picture> Rust 75.2% (46.8k) · <picture><img src="assets/typescript.svg" width="16" height="16" alt=""></picture> TypeScript 17.6% (10.9k) · Other 7.3% (4.5k)
 <!-- recent_language_bar:end -->
 
 <!-- all_time_language_bar:start -->
@@ -41,7 +41,7 @@ Before that I was at <picture><img src="https://github.com/SAP.png?size=32" widt
 <!-- all_time_language_bar:end -->
 
 <!-- last_updated:start -->
-<p align="right"><sub>Last updated <a href="https://github.com/whme/whme/actions/runs/50365845121">2026-12-18 19:57 CET</a>.</sub></p>
+<p align="right"><sub>Last updated <a href="https://github.com/whme/whme/actions/runs/50450359899">2026-12-19 06:44 CET</a>.</sub></p>
 <!-- last_updated:end -->
 
 <sub>Everything above refreshes every few hours via a [small workflow](.github/workflows/update-readme.yml). Here's [how it's computed](readme_updater/README.md).\

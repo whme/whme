@@ -22,7 +22,7 @@ Before that I was at <picture><img src="https://github.com/SAP.png?size=32" widt
 <code>(tuesday)</code><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp>&emsp;<picture><img src="https://github.com/whmade.png?size=32" width="16" height="16" alt=""></picture> <a href="https://github.com/whmade/claude-marketplace"><code>whmade/claude-marketplace</code></a> <picture><img src="assets/mark-github.svg" width="16" height="16" alt="total GitHub contributions" title="total GitHub contributions"></picture> <sub>[9 commits](https://github.com/whmade/claude-marketplace/commits?author=whme) · [8 pull requests](https://github.com/whmade/claude-marketplace/pulls?q=is%3Apr+author%3Awhme)</sub>
 
 <code>2026-12-14 23:57 CET</code><samp>&nbsp;</samp>&emsp;<picture><img src="https://github.com/whmade.png?size=32" width="16" height="16" alt=""></picture> <a href="https://github.com/whmade/cssh-rs"><code>whmade/cssh-rs</code></a><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp> <picture><img src="assets/git-commit.svg" width="16" height="16" alt="commit" title="commit"></picture> [Keep the repo's Projects feature for the…](https://github.com/whmade/cssh-rs/commit/1557fbe0a7451dd97b052a43812b7b41451250ea)\
-<code>(monday)</code><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp>&emsp;<picture><img src="https://github.com/whmade.png?size=32" width="16" height="16" alt=""></picture> <a href="https://github.com/whmade/cssh-rs"><code>whmade/cssh-rs</code></a><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp> <picture><img src="assets/mark-github.svg" width="16" height="16" alt="total GitHub contributions" title="total GitHub contributions"></picture> <sub>[637 commits](https://github.com/whmade/cssh-rs/commits?author=whme) · [197 pull requests](https://github.com/whmade/cssh-rs/pulls?q=is%3Apr+author%3Awhme) · [175 issues](https://github.com/whmade/cssh-rs/issues?q=is%3Aissue+author%3Awhme)</sub>
+<code>(last week)</code><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp>&emsp;<picture><img src="https://github.com/whmade.png?size=32" width="16" height="16" alt=""></picture> <a href="https://github.com/whmade/cssh-rs"><code>whmade/cssh-rs</code></a><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp> <picture><img src="assets/mark-github.svg" width="16" height="16" alt="total GitHub contributions" title="total GitHub contributions"></picture> <sub>[637 commits](https://github.com/whmade/cssh-rs/commits?author=whme) · [197 pull requests](https://github.com/whmade/cssh-rs/pulls?q=is%3Apr+author%3Awhme) · [175 issues](https://github.com/whmade/cssh-rs/issues?q=is%3Aissue+author%3Awhme)</sub>
 
 <code>2026-08-11 16:23 CEST</code>&emsp;<picture><img src="https://github.com/Luiznunes12.png?size=32" width="16" height="16" alt=""></picture> <a href="https://github.com/Luiznunes12/bg3-nmcm"><code>Luiznunes12/bg3-nmcm</code></a><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp> <picture><img src="assets/git-pull-request.svg" width="16" height="16" alt="open pull request" title="open pull request"></picture> [Design + prototype: dynamic mod discovery…](https://github.com/Luiznunes12/bg3-nmcm/pull/1)\
 <code>(august)</code><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp>&emsp;<picture><img src="https://github.com/Luiznunes12.png?size=32" width="16" height="16" alt=""></picture> <a href="https://github.com/Luiznunes12/bg3-nmcm"><code>Luiznunes12/bg3-nmcm</code></a><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp> <picture><img src="assets/mark-github.svg" width="16" height="16" alt="total GitHub contributions" title="total GitHub contributions"></picture> <sub>[1 pull request](https://github.com/Luiznunes12/bg3-nmcm/pulls?q=is%3Apr+author%3Awhme)</sub>
@@ -30,8 +30,8 @@ Before that I was at <picture><img src="https://github.com/SAP.png?size=32" widt
 
 <!-- recent_language_bar:start -->
 <sub>Last 30 days</sub>\
-<picture><img src="assets/languages-recent.svg" alt="Last 30 days language distribution" title="Rust 75.2% (46.8k) · TypeScript 17.6% (10.9k) · Python 4.7% (2.9k) · CSS 1.1% (654) · JavaScript 0.8% (506) · Shell 0.4% (221) · Vue 0.3% (184) · HTML 0.0% (23)"></picture>\
-<picture><img src="assets/rust.svg" width="16" height="16" alt=""></picture> Rust 75.2% (46.8k) · <picture><img src="assets/typescript.svg" width="16" height="16" alt=""></picture> TypeScript 17.6% (10.9k) · Other 7.3% (4.5k)
+<picture><img src="assets/languages-recent.svg" alt="Last 30 days language distribution" title="Rust 75.3% (46.8k) · TypeScript 17.4% (10.8k) · Python 4.7% (2.9k) · CSS 1.0% (650) · JavaScript 0.8% (506) · Shell 0.4% (221) · Vue 0.3% (184) · HTML 0.0% (23)"></picture>\
+<picture><img src="assets/rust.svg" width="16" height="16" alt=""></picture> Rust 75.3% (46.8k) · <picture><img src="assets/typescript.svg" width="16" height="16" alt=""></picture> TypeScript 17.4% (10.8k) · Other 7.3% (4.5k)
 <!-- recent_language_bar:end -->
 
 <!-- all_time_language_bar:start -->
@@ -41,7 +41,7 @@ Before that I was at <picture><img src="https://github.com/SAP.png?size=32" widt
 <!-- all_time_language_bar:end -->
 
 <!-- last_updated:start -->
-<p align="right"><sub>Last updated <a href="https://github.com/whme/whme/actions/runs/50523635462">2026-12-19 19:28 CET</a>.</sub></p>
+<p align="right"><sub>Last updated <a href="https://github.com/whme/whme/actions/runs/50586947360">2026-12-20 06:39 CET</a>.</sub></p>
 <!-- last_updated:end -->
 
 <sub>Everything above refreshes every few hours via a [small workflow](.github/workflows/update-readme.yml). Here's [how it's computed](readme_updater/README.md).\

@@ -16,7 +16,7 @@ Before that I was at <picture><img src="https://github.com/SAP.png?size=32" widt
 
 <!-- activity:start -->
 <code>2026-12-20 10:41 CET</code><samp>&nbsp;</samp>&emsp;<picture><img src="https://github.com/whmade.png?size=32" width="16" height="16" alt=""></picture> <a href="https://github.com/whmade/cssh-rs"><code>whmade/cssh-rs</code></a><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp> <picture><img src="assets/git-commit.svg" width="16" height="16" alt="commit" title="commit"></picture> [ci: run the macOS cross-check on an…](https://github.com/whmade/cssh-rs/commit/b5d2bc4b61be3f68fff2024a3f0bc9c13f3e70e9)\
-<code>(yesterday)</code><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp>&emsp;<picture><img src="https://github.com/whmade.png?size=32" width="16" height="16" alt=""></picture> <a href="https://github.com/whmade/cssh-rs"><code>whmade/cssh-rs</code></a><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp> <picture><img src="assets/mark-github.svg" width="16" height="16" alt="total GitHub contributions" title="total GitHub contributions"></picture> <sub>[638 commits](https://github.com/whmade/cssh-rs/commits?author=whme) · [198 pull requests](https://github.com/whmade/cssh-rs/pulls?q=is%3Apr+author%3Awhme) · [175 issues](https://github.com/whmade/cssh-rs/issues?q=is%3Aissue+author%3Awhme)</sub>
+<code>(sunday)</code><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp>&emsp;<picture><img src="https://github.com/whmade.png?size=32" width="16" height="16" alt=""></picture> <a href="https://github.com/whmade/cssh-rs"><code>whmade/cssh-rs</code></a><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp> <picture><img src="assets/mark-github.svg" width="16" height="16" alt="total GitHub contributions" title="total GitHub contributions"></picture> <sub>[638 commits](https://github.com/whmade/cssh-rs/commits?author=whme) · [198 pull requests](https://github.com/whmade/cssh-rs/pulls?q=is%3Apr+author%3Awhme) · [175 issues](https://github.com/whmade/cssh-rs/issues?q=is%3Aissue+author%3Awhme)</sub>
 
 <code>2026-12-15 21:46 CET</code><samp>&nbsp;</samp>&emsp;<picture><img src="https://github.com/whmade.png?size=32" width="16" height="16" alt=""></picture> <a href="https://github.com/whmade/cssh-rs"><code>whmade/cssh-rs</code></a><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp> <picture><img src="assets/git-commit.svg" width="16" height="16" alt="commit" title="commit"></picture> [Use the marketplace's /workflows:delete-…](https://github.com/whmade/cssh-rs/commit/598a238db58920ca5cb1c215c9e26f463cd33716)\
 <code>(last week)</code><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp>&emsp;<picture><img src="https://github.com/whmade.png?size=32" width="16" height="16" alt=""></picture> <a href="https://github.com/whmade/cssh-rs"><code>whmade/cssh-rs</code></a><samp>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</samp> <picture><img src="assets/mark-github.svg" width="16" height="16" alt="total GitHub contributions" title="total GitHub contributions"></picture> <sub>[638 commits](https://github.com/whmade/cssh-rs/commits?author=whme) · [198 pull requests](https://github.com/whmade/cssh-rs/pulls?q=is%3Apr+author%3Awhme) · [175 issues](https://github.com/whmade/cssh-rs/issues?q=is%3Aissue+author%3Awhme)</sub>
@@ -30,8 +30,8 @@ Before that I was at <picture><img src="https://github.com/SAP.png?size=32" widt
 
 <!-- recent_language_bar:start -->
 <sub>Last 30 days</sub>\
-<picture><img src="assets/languages-recent.svg" alt="Last 30 days language distribution" title="Rust 38.7% (46.8k) · Python 36.6% (44.3k) · TypeScript 12.7% (15.4k) · Vue 10.0% (12.1k) · CSS 1.2% (1.5k) · JavaScript 0.4% (506) · HTML 0.2% (262) · Shell 0.2% (221)"></picture>\
-<picture><img src="assets/rust.svg" width="16" height="16" alt=""></picture> Rust 38.7% (46.8k) · <picture><img src="assets/python.svg" width="16" height="16" alt=""></picture> Python 36.6% (44.3k) · <picture><img src="assets/typescript.svg" width="16" height="16" alt=""></picture> TypeScript 12.7% (15.4k) · <picture><img src="assets/vue.svg" width="16" height="16" alt=""></picture> Vue 10.0% (12.1k) · Other 2.1% (2.5k)
+<picture><img src="assets/languages-recent.svg" alt="Last 30 days language distribution" title="Rust 38.7% (46.5k) · Python 36.8% (44.3k) · TypeScript 12.6% (15.1k) · Vue 10.0% (12.1k) · CSS 1.1% (1.3k) · JavaScript 0.4% (506) · HTML 0.2% (262) · Shell 0.2% (221)"></picture>\
+<picture><img src="assets/rust.svg" width="16" height="16" alt=""></picture> Rust 38.7% (46.5k) · <picture><img src="assets/python.svg" width="16" height="16" alt=""></picture> Python 36.8% (44.3k) · <picture><img src="assets/typescript.svg" width="16" height="16" alt=""></picture> TypeScript 12.6% (15.1k) · <picture><img src="assets/vue.svg" width="16" height="16" alt=""></picture> Vue 10.0% (12.1k) · Other 1.9% (2.3k)
 <!-- recent_language_bar:end -->
 
 <!-- all_time_language_bar:start -->
@@ -41,7 +41,7 @@ Before that I was at <picture><img src="https://github.com/SAP.png?size=32" widt
 <!-- all_time_language_bar:end -->
 
 <!-- last_updated:start -->
-<p align="right"><sub>Last updated <a href="https://github.com/whme/whme/actions/runs/50910250192">2026-12-21 23:06 CET</a>.</sub></p>
+<p align="right"><sub>Last updated <a href="https://github.com/whme/whme/actions/runs/50995887679">2026-12-22 08:02 CET</a>.</sub></p>
 <!-- last_updated:end -->
 
 <sub>Everything above refreshes every few hours via a [small workflow](.github/workflows/update-readme.yml). Here's [how it's computed](readme_updater/README.md).\

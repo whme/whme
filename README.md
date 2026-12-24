@@ -30,8 +30,8 @@ Before that I was at <picture><img src="https://github.com/SAP.png?size=32" widt
 
 <!-- recent_language_bar:start -->
 <sub>Last 30 days</sub>\
-<picture><img src="assets/languages-recent.svg" alt="Last 30 days language distribution" title="Rust 38.9% (46.2k) · Python 36.2% (43k) · TypeScript 12.7% (15.1k) · Vue 10.2% (12.1k) · CSS 1.1% (1.3k) · JavaScript 0.4% (506) · HTML 0.2% (262) · Shell 0.2% (221)"></picture>\
-<picture><img src="assets/rust.svg" width="16" height="16" alt=""></picture> Rust 38.9% (46.2k) · <picture><img src="assets/python.svg" width="16" height="16" alt=""></picture> Python 36.2% (43k) · <picture><img src="assets/typescript.svg" width="16" height="16" alt=""></picture> TypeScript 12.7% (15.1k) · <picture><img src="assets/vue.svg" width="16" height="16" alt=""></picture> Vue 10.2% (12.1k) · Other 2.0% (2.3k)
+<picture><img src="assets/languages-recent.svg" alt="Last 30 days language distribution" title="Rust 39.5% (46.2k) · Python 36.7% (43k) · TypeScript 12.4% (14.5k) · Vue 10.3% (12.1k) · CSS 0.8% (881) · HTML 0.2% (262) · Shell 0.2% (186)"></picture>\
+<picture><img src="assets/rust.svg" width="16" height="16" alt=""></picture> Rust 39.5% (46.2k) · <picture><img src="assets/python.svg" width="16" height="16" alt=""></picture> Python 36.7% (43k) · <picture><img src="assets/typescript.svg" width="16" height="16" alt=""></picture> TypeScript 12.4% (14.5k) · <picture><img src="assets/vue.svg" width="16" height="16" alt=""></picture> Vue 10.3% (12.1k) · Other 1.1% (1.3k)
 <!-- recent_language_bar:end -->
 
 <!-- all_time_language_bar:start -->
@@ -41,7 +41,7 @@ Before that I was at <picture><img src="https://github.com/SAP.png?size=32" widt
 <!-- all_time_language_bar:end -->
 
 <!-- last_updated:start -->
-<p align="right"><sub>Last updated <a href="https://github.com/whme/whme/actions/runs/51424975547">2026-12-23 20:59 CET</a>.</sub></p>
+<p align="right"><sub>Last updated <a href="https://github.com/whme/whme/actions/runs/51529064135">2026-12-24 07:43 CET</a>.</sub></p>
 <!-- last_updated:end -->
 
 <sub>Everything above refreshes every few hours via a [small workflow](.github/workflows/update-readme.yml). Here's [how it's computed](readme_updater/README.md).\

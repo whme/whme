@@ -38,9 +38,6 @@
    },
    "head": "9898b1d9aa48ab45df5cf4b99bba17a425c09576",
    "recent": {
-    "2026-11-26": {
-     "Python": 4
-    },
     "2026-11-30": {
      "Python": 443,
      "TypeScript": 432,
@@ -70,9 +67,6 @@
    },
    "head": "b5d2bc4b61be3f68fff2024a3f0bc9c13f3e70e9",
    "recent": {
-    "2026-11-26": {
-     "Rust": 4186
-    },
     "2026-11-27": {
      "Python": 78,
      "Rust": 485
@@ -359,10 +353,6 @@
    },
    "head": "9b46fe294dcd44693e404dc4de5d0c12e9303344",
    "recent": {
-    "2026-11-26": {
-     "HTML": 23,
-     "TypeScript": 581
-    },
     "2026-11-29": {
      "TypeScript": 6008
     },

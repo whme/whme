@@ -30,18 +30,18 @@ Before that I was at <picture><img src="https://github.com/SAP.png?size=32" widt
 
 <!-- recent_language_bar:start -->
 <sub>Last 30 days</sub>\
-<picture><img src="assets/languages-recent.svg" alt="Last 30 days language distribution" title="Python 41.6% (41.4k) · Rust 40.7% (40.5k) · Vue 12.0% (11.9k) · TypeScript 4.6% (4.6k) · CSS 0.9% (852) · HTML 0.2% (239) · Shell 0.0% (9)"></picture>\
-<picture><img src="assets/python.svg" width="16" height="16" alt=""></picture> Python 41.6% (41.4k) · <picture><img src="assets/rust.svg" width="16" height="16" alt=""></picture> Rust 40.7% (40.5k) · <picture><img src="assets/vue.svg" width="16" height="16" alt=""></picture> Vue 12.0% (11.9k) · Other 5.7% (5.7k)
+<picture><img src="assets/languages-recent.svg" alt="Last 30 days language distribution" title="Python 52.0% (62.9k) · Rust 33.4% (40.5k) · Vue 9.8% (11.9k) · TypeScript 3.8% (4.6k) · CSS 0.7% (852) · HTML 0.2% (239) · PowerShell 0.1% (82) · Shell 0.0% (9)"></picture>\
+<picture><img src="assets/python.svg" width="16" height="16" alt=""></picture> Python 52.0% (62.9k) · <picture><img src="assets/rust.svg" width="16" height="16" alt=""></picture> Rust 33.4% (40.5k) · <picture><img src="assets/vue.svg" width="16" height="16" alt=""></picture> Vue 9.8% (11.9k) · Other 4.8% (5.8k)
 <!-- recent_language_bar:end -->
 
 <!-- all_time_language_bar:start -->
 <sub>All time</sub>\
-<picture><img src="assets/languages.svg" alt="All time language distribution" title="Python 29.8% (127.4k) · Rust 20.3% (86.9k) · JavaScript 17.3% (74k) · TypeScript 13.6% (58.2k) · Vue 10.3% (44k) · Lua 3.4% (14.4k) · HTML 2.9% (12.5k) · CSS 0.9% (3.7k) · Shell 0.8% (3.3k) · PowerShell 0.6% (2.7k) · Java 0.2% (684) · Go 0.0% (4)"></picture>\
-<picture><img src="assets/python.svg" width="16" height="16" alt=""></picture> Python 29.8% (127.4k) · <picture><img src="assets/rust.svg" width="16" height="16" alt=""></picture> Rust 20.3% (86.9k) · <picture><img src="assets/javascript.svg" width="16" height="16" alt=""></picture> JavaScript 17.3% (74k) · <picture><img src="assets/typescript.svg" width="16" height="16" alt=""></picture> TypeScript 13.6% (58.2k) · <picture><img src="assets/vue.svg" width="16" height="16" alt=""></picture> Vue 10.3% (44k) · Other 8.7% (37.4k)
+<picture><img src="assets/languages.svg" alt="All time language distribution" title="Python 33.1% (148.9k) · Rust 19.3% (86.9k) · JavaScript 16.5% (74k) · TypeScript 12.9% (58.2k) · Vue 9.8% (44k) · Lua 3.2% (14.4k) · HTML 2.8% (12.5k) · CSS 0.8% (3.7k) · Shell 0.7% (3.3k) · PowerShell 0.6% (2.8k) · Java 0.2% (684) · Go 0.0% (4)"></picture>\
+<picture><img src="assets/python.svg" width="16" height="16" alt=""></picture> Python 33.1% (148.9k) · <picture><img src="assets/rust.svg" width="16" height="16" alt=""></picture> Rust 19.3% (86.9k) · <picture><img src="assets/javascript.svg" width="16" height="16" alt=""></picture> JavaScript 16.5% (74k) · <picture><img src="assets/typescript.svg" width="16" height="16" alt=""></picture> TypeScript 12.9% (58.2k) · <picture><img src="assets/vue.svg" width="16" height="16" alt=""></picture> Vue 9.8% (44k) · Other 8.3% (37.5k)
 <!-- all_time_language_bar:end -->
 
 <!-- last_updated:start -->
-<p align="right"><sub>Last updated <a href="https://github.com/whme/whme/actions/runs/53108002759">2027-01-01 08:39 CET</a>.</sub></p>
+<p align="right"><sub>Last updated <a href="https://github.com/whme/whme/actions/runs/53201409561">2027-01-01 22:21 CET</a>.</sub></p>
 <!-- last_updated:end -->
 
 <sub>Everything above refreshes every few hours via a [small workflow](.github/workflows/update-readme.yml). Here's [how it's computed](readme_updater/README.md).\
